@@ -17,7 +17,7 @@
  * 로그에는 개인정보를 남기지 않고 거절 사유 코드만 남깁니다.
  */
 
-const ALLOWED_POLICY_VERSIONS = ["2026-12-02 초안"];
+const ALLOWED_POLICY_VERSIONS = ["2026-12-02"];   // index.html 의 POLICY_META.version 과 같아야 함
 
 const MAX_BODY_BYTES = 16 * 1024;   // 16KB: 상담 희망 내용 1,000자(한글)를 넉넉히 담는 크기
 
