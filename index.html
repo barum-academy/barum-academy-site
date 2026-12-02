@@ -18,7 +18,7 @@
   --green:#173F35; --green-hover:#0F2F27; --on-green:#FFFFFF;
   --ivory:#F7F5F0; --white:#FFFFFF; --sage:#E9EDE7; --gold:#B49A6A;
   --ink:#27332F; --muted:#59645F; --line:#E3E5DF; --line-2:#D5D9D2;
-  --pending-bg:#FBF6E8; --pending-ink:#7A6230; --warn:#A2412F;
+  --pending-bg:#FBF6E8; --pending-ink:#7A6230;--bar:#9FB7AC; --warn:#A2412F;
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   --brand:"MaruBuri","Nanum Myeongjo","AppleMyungjo",serif;
   --r:6px;
@@ -30,14 +30,14 @@
     --green:#8FC7AF; --green-hover:#A9D6C2; --on-green:#0E1A15;
     --ivory:#121916; --white:#18211D; --sage:#1F2A25; --gold:#C9B184;
     --ink:#E7ECE9; --muted:#A6B2AC; --line:#29342F; --line-2:#34413B;
-    --pending-bg:#2A2617; --pending-ink:#D9C08A; --warn:#E28A77; color-scheme:dark;
+    --pending-bg:#2A2617; --pending-ink:#D9C08A;--bar:#4A6359; --warn:#E28A77; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --green:#8FC7AF; --green-hover:#A9D6C2; --on-green:#0E1A15;
   --ivory:#121916; --white:#18211D; --sage:#1F2A25; --gold:#C9B184;
   --ink:#E7ECE9; --muted:#A6B2AC; --line:#29342F; --line-2:#34413B;
-  --pending-bg:#2A2617; --pending-ink:#D9C08A; --warn:#E28A77; color-scheme:dark;
+  --pending-bg:#2A2617; --pending-ink:#D9C08A;--bar:#4A6359; --warn:#E28A77; color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
@@ -482,6 +482,35 @@ footer a{color:var(--ink)}
 .ed-sumdetail dd{margin:0;white-space:pre-line}
 @media (max-width:760px){.pc-only{display:none !important}.mobile-only{display:block}.ed-hero{padding-bottom:28px}.ed-core{padding:24px 20px 26px}.ed-core-head{flex-direction:column;align-items:flex-start}.ed-exec-lead{font-size:18px;padding-left:12px}.ed-exec{font-size:16.5px;line-height:1.85}.ed-insights{grid-template-columns:1fr;padding:18px}.ed-sumdetail div{grid-template-columns:1fr;gap:4px}}
 .ed-sec{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:32px 0;border-top:1px solid var(--line)}
+.vz-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:0 0 26px}
+.vz-stat{background:var(--sage);border-radius:var(--r);padding:14px 16px}
+.vz-stat b{display:block;font-size:26px;line-height:1.15;color:var(--green);font-variant-numeric:tabular-nums}
+.vz-stat span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.vz-h{font-size:15px;font-weight:600;margin:0 0 12px}
+.vz-rows{display:grid;gap:9px;margin:0 0 28px}
+.vz-row{display:grid;grid-template-columns:minmax(92px,190px) minmax(0,1fr) 12.5em;align-items:center;gap:12px;font-size:14px}
+.vz-row .nm{color:var(--ink)}
+.vz-track{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.vz-fill{height:100%;background:var(--green);border-radius:0 4px 4px 0}
+.vz-row .val{color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.vz-read{min-height:22px;font-size:14px;color:var(--ink);margin:0 0 6px;font-variant-numeric:tabular-nums}
+.vz-cols{display:flex;align-items:flex-end;gap:10px;height:150px;border-bottom:1px solid var(--line-2);padding-top:22px}
+.vz-grp{display:flex;align-items:flex-end;gap:2px;height:100%;flex:var(--n) 1 0;min-width:0}
+.vz-bar{position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:default;outline-offset:2px}
+.vz-bar i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0}
+.vz-bar.hi i{background:var(--green)}
+.vz-bar em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vz-bar:hover i,.vz-bar:focus-visible i{filter:brightness(.85)}
+.vz-labels{display:flex;gap:10px;margin-top:6px}
+.vz-labels span{flex:var(--n) 1 0;min-width:0;text-align:center;font-size:12px;color:var(--muted);overflow:hidden;white-space:nowrap}
+.vz-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:12px 0 0}
+.vz-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.vz-table{margin-top:14px;font-size:14px}
+.vz-table summary{cursor:pointer;color:var(--green);font-weight:600}
+.vz-table table{width:100%;border-collapse:collapse;margin-top:10px}
+.vz-table th,.vz-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.vz-table td.n{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.vz-cols{gap:6px}.vz-labels{gap:6px}.vz-row{grid-template-columns:1fr auto;row-gap:4px}.vz-bar em{display:none}.vz-cols{padding-top:6px}.vz-labels span{overflow:visible;font-size:11px}.vz-row .vz-track{grid-column:1/-1;grid-row:2}.vz-bar em{font-size:10px}}
 .ed-sec:first-child{border-top:1px solid var(--line-2)}
 .ed-sec h2{font-size:18px;line-height:1.45}
 .ed-sec h2 span{display:block;font-size:13px;color:var(--gold);font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
@@ -1400,13 +1429,21 @@ function toSummaryView(r) {
     },
     overallDifficulty: r.overallDifficulty,
     executiveSummary: execSummary(r),
+    visual: r.visual,
     keyInsights: {
       trends: ki.trends
     },
     scope: {
       types: sc.types,
       features: sc.features
-    }
+    },
+    // 요약 공개에 함께 보여 줄 항목 (summaryIncludes: "difficulty" 변별 문항 분석, "intents" 출제 의도)
+    ...(strList(r.summaryIncludes).includes("difficulty") ? {
+      difficulty: r.difficulty
+    } : {}),
+    ...(strList(r.summaryIncludes).includes("intents") ? {
+      intents: r.intents
+    } : {})
   };
 }
 function normalizeReports(data) {
@@ -2329,6 +2366,160 @@ function ExamsPage() {
 /* [pages/ExamDetail] 시험 분석 상세
    상단: 시험 제목·기본 정보 → 01 전체 난이도와 핵심 총평 → 02 주요 출제 경향 → 03 출제 범위·개념
    → 04 난이도·변별 문항 → 05 출제 의도 → 06 학습상 취약점 → 07 학습 전략. 내용 없는 항목은 숨김. */
+/* 시험 구성 시각 자료: visual = { points:[문항별 배점], labels:[문항 이름(선택, 예: "논술1")],
+   areas:[{name, short, from, to} 또는 {name, short, items:[문항 순번…]}], stats:[{label, value}], highlightMin } */
+function examVisualData(v) {
+  const vv = obj(v);
+  const pts = Array.isArray(vv.points) ? vv.points.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
+  if (!pts.length) return null;
+  const labels = pts.map((_, i) => Array.isArray(vv.labels) && typeof vv.labels[i] === "string" && vv.labels[i].trim() ? vv.labels[i].trim() : `${i + 1}번`);
+  const range = (a, b) => Array.from({
+    length: b - a + 1
+  }, (_, k) => a + k);
+  const areas = rowList(vv.areas).map(a => {
+    const items = Array.isArray(a.items) ? a.items.map(Number) : Number(a.from) >= 1 && Number(a.to) >= Number(a.from) ? range(Number(a.from), Number(a.to)) : [];
+    return {
+      name: String(a.name || ""),
+      short: String(a.short || a.name || ""),
+      items: items.filter(n => Number.isInteger(n) && n >= 1 && n <= pts.length)
+    };
+  }).filter(a => a.name && a.items.length);
+  const groups = areas.length ? areas : [{
+    name: "전체",
+    short: "",
+    items: range(1, pts.length)
+  }];
+  return {
+    pts,
+    labels,
+    groups,
+    stats: rowList(vv.stats),
+    hiMin: Number(vv.highlightMin) || Infinity
+  };
+}
+function ExamVisual({
+  v
+}) {
+  const d = examVisualData(v);
+  const [hover, setHover] = useState(null);
+  if (!d) return null;
+  const {
+    pts,
+    labels,
+    groups,
+    stats,
+    hiMin
+  } = d;
+  const max = Math.max(...pts);
+  const fmt = n => (Math.round(n * 10) / 10).toFixed(1);
+  const areaOf = no => groups.find(g => g.items.includes(no));
+  const sums = groups.map(g => ({
+    ...g,
+    count: g.items.length,
+    sum: g.items.reduce((a, no) => a + pts[no - 1], 0)
+  }));
+  const maxSum = Math.max(...sums.map(g => g.sum));
+  const total = pts.reduce((a, b) => a + b, 0);
+  const hasHi = pts.some(p => p >= hiMin);
+  const short = l => l.replace(/번$/, "");
+  const read = hover ? `${labels[hover - 1]} · ${areaOf(hover) ? areaOf(hover).name : ""} · ${fmt(pts[hover - 1])}점` : "막대에 마우스를 올리거나 눌러 보면 문항별 배점이 나타납니다.";
+  return /*#__PURE__*/React.createElement(React.Fragment, null, stats.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "vz-stats"
+  }, stats.map(s => /*#__PURE__*/React.createElement("div", {
+    className: "vz-stat",
+    key: s.label
+  }, /*#__PURE__*/React.createElement("b", null, s.value), /*#__PURE__*/React.createElement("span", null, s.label)))), groups.length > 1 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("h4", {
+    className: "vz-h"
+  }, "\uC601\uC5ED\uBCC4 \uBC30\uC810"), /*#__PURE__*/React.createElement("div", {
+    className: "vz-rows",
+    role: "list"
+  }, sums.map(g => /*#__PURE__*/React.createElement("div", {
+    className: "vz-row",
+    role: "listitem",
+    key: g.name
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "nm"
+  }, g.name), /*#__PURE__*/React.createElement("span", {
+    className: "vz-track",
+    "aria-hidden": "true"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "vz-fill",
+    style: {
+      display: "block",
+      width: g.sum / maxSum * 100 + "%"
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "val"
+  }, g.count, "\uBB38\uD56D \xB7 ", fmt(g.sum), "\uC810 (", Math.round(g.sum / total * 100), "%)"))))), /*#__PURE__*/React.createElement("h4", {
+    className: "vz-h"
+  }, "\uBB38\uD56D\uBCC4 \uBC30\uC810"), /*#__PURE__*/React.createElement("p", {
+    className: "vz-read",
+    "aria-live": "polite"
+  }, read), /*#__PURE__*/React.createElement("div", {
+    className: "vz-cols",
+    onMouseLeave: () => setHover(null)
+  }, groups.map(g => /*#__PURE__*/React.createElement("div", {
+    className: "vz-grp",
+    key: g.name,
+    style: {
+      "--n": g.items.length
+    }
+  }, g.items.map(no => {
+    const p = pts[no - 1],
+      hi = p >= hiMin,
+      h = p / max * 100;
+    return /*#__PURE__*/React.createElement("span", {
+      key: no,
+      className: "vz-bar" + (hi ? " hi" : ""),
+      tabIndex: 0,
+      role: "img",
+      "aria-label": `${labels[no - 1]} ${g.name} ${fmt(p)}점`,
+      onMouseEnter: () => setHover(no),
+      onFocus: () => setHover(no),
+      onClick: () => setHover(no),
+      onBlur: () => setHover(null)
+    }, hi && /*#__PURE__*/React.createElement("em", {
+      style: {
+        bottom: `calc(${h}% + 3px)`
+      }
+    }, short(labels[no - 1]), /*#__PURE__*/React.createElement("span", {
+      className: "u"
+    }, /번$/.test(labels[no - 1]) ? "번" : "")), /*#__PURE__*/React.createElement("i", {
+      style: {
+        height: h + "%"
+      }
+    }));
+  })))), groups.length > 1 && /*#__PURE__*/React.createElement("div", {
+    className: "vz-labels",
+    "aria-hidden": "true"
+  }, groups.map(g => /*#__PURE__*/React.createElement("span", {
+    key: g.name,
+    style: {
+      "--n": g.items.length
+    },
+    title: g.name
+  }, g.short))), /*#__PURE__*/React.createElement("div", {
+    className: "vz-legend"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    style: {
+      background: "var(--bar)"
+    }
+  }), "\uBB38\uD56D \uBC30\uC810"), hasHi && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    style: {
+      background: "var(--green)"
+    }
+  }), fmt(hiMin), "\uC810 \uC774\uC0C1 \uACE0\uBC30\uC810"), /*#__PURE__*/React.createElement("span", null, "\uB9C9\uB300 \uB192\uC774\uB294 0\uC810 \uAE30\uC900")), /*#__PURE__*/React.createElement("details", {
+    className: "vz-table"
+  }, /*#__PURE__*/React.createElement("summary", null, "\uBB38\uD56D\uBCC4 \uBC30\uC810 \uD45C\uB85C \uBCF4\uAE30"), /*#__PURE__*/React.createElement("table", null, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "\uBB38\uD56D"), /*#__PURE__*/React.createElement("th", null, "\uC601\uC5ED"), /*#__PURE__*/React.createElement("th", {
+    style: {
+      textAlign: "right"
+    }
+  }, "\uBC30\uC810"))), /*#__PURE__*/React.createElement("tbody", null, pts.map((p, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, labels[i], p >= hiMin ? " (고배점)" : ""), /*#__PURE__*/React.createElement("td", null, areaOf(i + 1) ? areaOf(i + 1).name : ""), /*#__PURE__*/React.createElement("td", {
+    className: "n"
+  }, fmt(p), "\uC810")))))));
+}
 function ExamDetailPage({
   id
 }) {
@@ -2368,7 +2559,9 @@ function ExamDetailPage({
   const insights = [["출제 경향", ki.trends], ["주요 변별 요소", ki.discriminators], ["학습 주안점", ki.cautions]].filter(([, v]) => strList(v).length);
   // 기존 summary 세부 항목 (핵심 총평과 겹치는 overview 는 새 필드가 있을 때만 별도 표시)
   const summaryDetails = [["총평 상세", hasText(r.executiveSummary) ? sm.overview : ""], ["교과서 및 수업 자료 반영", sm.materials], ["출제 방식의 특징", sm.format], ["전반적인 난이도", sm.difficulty], ["이전 시험과 비교", sm.comparison]].filter(([, v]) => hasText(v));
-  const S = [["주요 출제 경향", strList(sc.types).length || strList(sc.features).length, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ListBlock, {
+  const S = [["한눈에 보는 시험 구성", !!examVisualData(r.visual), /*#__PURE__*/React.createElement(ExamVisual, {
+    v: r.visual
+  })], ["주요 출제 경향", strList(sc.types).length || strList(sc.features).length, /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(ListBlock, {
     label: "\uC8FC\uC694 \uCD9C\uC81C \uC720\uD615",
     items: sc.types
   }), /*#__PURE__*/React.createElement(ListBlock, {
@@ -2499,11 +2692,11 @@ function ExamDetailPage({
     key: k
   }, /*#__PURE__*/React.createElement("dt", null, k), /*#__PURE__*/React.createElement("dd", null, v))))), isSummary && /*#__PURE__*/React.createElement("p", {
     className: "ed-badge"
-  }, "\uC774 \uC790\uB8CC\uB294 \uC694\uC57D \uACF5\uAC1C\uBCF8\uC785\uB2C8\uB2E4. \uBCC0\uBCC4 \uBB38\uD56D\uBCC4 \uBD84\uC11D\uACFC \uAD6C\uCCB4\uC801\uC778 \uD559\uC2B5 \uC804\uB7B5\uC740 ", /*#__PURE__*/React.createElement("a", {
+  }, "\uC774 \uC790\uB8CC\uB294 \uC694\uC57D \uACF5\uAC1C\uBCF8\uC785\uB2C8\uB2E4. ", hasText(df) ? "학습상 취약점과 구체적인 학습 전략은" : "변별 문항별 분석과 구체적인 학습 전략은", " ", /*#__PURE__*/React.createElement("a", {
     href: "#contact"
   }, "\uD559\uC6D0 \uC0C1\uB2F4"), "\uC744 \uD1B5\uD574 \uC548\uB0B4\uD574 \uB4DC\uB9BD\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("div", {
     className: "ed"
-  }, (isSummary ? S.slice(0, 1) : S).map(([h,, body], i) => /*#__PURE__*/React.createElement("section", {
+  }, S.map(([h,, body], i) => /*#__PURE__*/React.createElement("section", {
     className: "ed-sec",
     key: h
   }, /*#__PURE__*/React.createElement("h2", null, /*#__PURE__*/React.createElement("span", null, String(i + 2).padStart(2, "0")), h), /*#__PURE__*/React.createElement("div", {
