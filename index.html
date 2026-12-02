@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>바름국어과학학원 | BARUM KOREAN &amp; SCIENCE ACADEMY</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
 <meta name="description" content="경기도 고양시 일산동구 풍동 바름국어과학학원. 초등 1학년부터 고등 3학년까지 국어·과학 수업.">
 <style>
 /* ============ 0. 글꼴 ============
@@ -63,6 +65,7 @@ h1,h2,h3,h4{font-family:var(--sans);font-weight:600;line-height:1.38;letter-spac
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--white);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.brand-logo{flex:none;display:block;height:46px;width:auto}
 .mark{flex:none;width:40px;height:40px;background:var(--green);color:var(--on-green);display:grid;place-items:center;font-weight:600;font-size:19px;border-radius:5px;letter-spacing:-0.02em}
 .brand-txt{display:grid;line-height:1.25}
 .brand-ko{font-weight:600;font-size:18.5px;letter-spacing:-0.025em}
@@ -129,6 +132,30 @@ h1,h2,h3,h4{font-family:var(--sans);font-weight:600;line-height:1.38;letter-spac
 .photo{position:relative;background:var(--sage);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center}
 .photo img{width:100%;height:100%;object-fit:cover}
 .photo .ph{display:grid;gap:8px;justify-items:center;padding:20px}
+.photo-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r);text-align:left}
+.photo-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.photo-btn .photo img{transition:transform .35s ease}
+.photo-btn:hover .photo img{transform:scale(1.025)}
+.photo-btn{position:relative}
+.space-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.space-grid>div{display:flex}
+.space-grid .photo-btn{flex:1}
+.space-grid .main{grid-column:span 2;grid-row:span 2}
+.space-grid .main .photo{aspect-ratio:auto!important;height:100%}
+.space-cap{position:absolute;left:10px;bottom:10px;margin:0;padding:4px 10px;border-radius:4px;background:rgba(255,255,255,.9);color:var(--ink);font-size:13px;font-weight:500;pointer-events:none}
+.space-grid .main .space-cap{font-size:14px}
+@media (max-width:760px){.space-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.space-grid .main{grid-column:1/-1;grid-row:auto}.space-grid .main .photo{aspect-ratio:4/3!important;height:auto}.space-cap{left:6px;bottom:6px;font-size:12px;padding:3px 8px}}
+@media (prefers-reduced-motion:reduce){.photo-btn .photo img{transition:none}.photo-btn:hover .photo img{transform:none}}
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(1200px,96vw);width:96vw;max-height:94vh;overflow:visible}
+dialog.lb::backdrop{background:rgba(14,26,22,.88)}
+.lb-fig{margin:0;display:grid;gap:12px;justify-items:center}
+.lb-fig img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;border-radius:6px;background:#0e1a16}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;color:#F4F1E8;font-size:15px}
+.lb-bar .cnt{opacity:.75;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-btns{display:flex;gap:8px}
+.lb-btns button{min-width:44px;height:44px;padding:0 14px;border-radius:6px;border:1px solid rgba(244,241,232,.35);background:rgba(244,241,232,.08);color:#F4F1E8;font:inherit;font-size:15px;cursor:pointer}
+.lb-btns button:hover{background:rgba(244,241,232,.18)}
+.lb-btns button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .note{margin:18px 0 0;color:var(--muted);font-size:14.5px}
 
 /* ============ 4. 메인 ============ */
@@ -358,6 +385,7 @@ form input[readonly],form textarea[readonly],form select:disabled{background:var
 
 footer{background:var(--ivory);border-top:1px solid var(--line);padding:56px 0 60px;font-size:14.5px;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+footer .foot-logo{display:block;height:52px;width:auto;margin:0 0 14px}
 footer strong{display:block;color:var(--ink);font-weight:600;font-size:17px;letter-spacing:-0.02em}
 footer p{margin:4px 0 0}
 footer a{color:var(--ink)}
@@ -886,7 +914,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
 /* 원본은 JSX로 작성되어 있으며 배포 전에 미리 변환했습니다 */
 const {
   useState,
-  useEffect
+  useEffect,
+  useRef
 } = React;
 
 /* =====================================================================
@@ -1221,21 +1250,43 @@ function testReady() {
 }
 
 /* [config/photos.js]  실제 학원 사진: src 에 이미지 경로를 넣으면 표시됩니다. */
+const IMG = "assets/images/";
+/* 실제 학원 사진 (2026-12-02 원장 제공, WebP 변환·메타데이터 제거). 1600px / 800px 두 크기 */
+const ph = (name, alt, extra = {}) => ({
+  src: `${IMG}${name}-800.webp`,
+  large: `${IMG}${name}-1600.webp`,
+  srcSet: `${IMG}${name}-800.webp 800w, ${IMG}${name}-1600.webp 1600w`,
+  alt,
+  ...extra
+});
 const PHOTOS = {
-  hero: {
-    src: null,
-    alt: "바름국어과학학원 강의실"
-  },
-  gallery: [{
-    src: null,
-    alt: "강의실"
-  }, {
-    src: null,
-    alt: "자습 공간"
-  }, {
-    src: null,
-    alt: "상담실"
-  }]
+  exterior: ph("exterior", "바름국어과학학원 건물 외관 간판", {
+    caption: "학원 외관",
+    w: 1600,
+    h: 899
+  }),
+  space: [ph("classroom-1", "창가 쪽에서 본 강의실", {
+    caption: "강의실",
+    w: 1600,
+    h: 1200
+  }), ph("classroom-2", "칠판과 출입문 쪽에서 본 강의실", {
+    caption: "강의실",
+    w: 1600,
+    h: 1200
+  }), ph("classroom-3", "교탁 쪽에서 본 강의실", {
+    caption: "강의실",
+    w: 1600,
+    h: 1200
+  }), ph("hallway", "학원 복도", {
+    caption: "복도",
+    w: 1600,
+    h: 1200
+  }), ph("entrance", "학원 입구", {
+    caption: "학원 입구",
+    w: 1200,
+    h: 1600,
+    pos: "50% 22%"
+  })]
 };
 
 /* =====================================================================
@@ -1587,8 +1638,16 @@ function Photo({
     }
   }, photo.src ? /*#__PURE__*/React.createElement("img", {
     src: photo.src,
+    srcSet: photo.srcSet,
+    sizes: photo.sizes || "(max-width: 760px) 100vw, 50vw",
     alt: photo.alt,
-    loading: "lazy"
+    width: photo.w,
+    height: photo.h,
+    loading: "lazy",
+    decoding: "async",
+    style: photo.pos ? {
+      objectPosition: photo.pos
+    } : undefined
   }) : /*#__PURE__*/React.createElement("div", {
     className: "ph",
     "aria-label": photo.alt + " 사진 자리"
@@ -1613,6 +1672,114 @@ function Photo({
   }), /*#__PURE__*/React.createElement("path", {
     d: "M21 16l-5.5-5.5L6 19"
   })), /*#__PURE__*/React.createElement("span", null, photo.alt, /*#__PURE__*/React.createElement("br", null), "\uC0AC\uC9C4 \uCD94\uAC00 \uC608\uC815")));
+}
+const SPACE_ALL = [...PHOTOS.space, PHOTOS.exterior];
+
+/* 사진 확대 보기: 페이지 하나에 하나만 두고 이벤트로 엽니다 */
+function openLightbox(list, index) {
+  window.dispatchEvent(new CustomEvent("barum-lightbox", {
+    detail: {
+      list,
+      index
+    }
+  }));
+}
+function SpacePhoto({
+  list,
+  index,
+  ratio,
+  sizes
+}) {
+  const p = list[index];
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "photo-btn",
+    onClick: () => openLightbox(list, index),
+    "aria-label": `${p.alt} 사진 크게 보기`
+  }, /*#__PURE__*/React.createElement(Photo, {
+    photo: {
+      ...p,
+      sizes
+    },
+    ratio: ratio
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "space-cap",
+    "aria-hidden": "true"
+  }, p.caption));
+}
+function Lightbox() {
+  const ref = useRef(null);
+  const [st, setSt] = useState({
+    list: [],
+    index: 0
+  });
+  useEffect(() => {
+    const on = e => {
+      setSt(e.detail);
+      const d = ref.current;
+      if (d && !d.open) {
+        try {
+          d.showModal();
+        } catch (_) {
+          d.setAttribute("open", "");
+        }
+      }
+    };
+    window.addEventListener("barum-lightbox", on);
+    return () => window.removeEventListener("barum-lightbox", on);
+  }, []);
+  const n = st.list.length,
+    p = st.list[st.index];
+  const go = d => setSt(s => ({
+    ...s,
+    index: (s.index + d + n) % n
+  }));
+  const close = () => {
+    const d = ref.current;
+    if (d) {
+      try {
+        d.close();
+      } catch (_) {
+        d.removeAttribute("open");
+      }
+    }
+  };
+  return /*#__PURE__*/React.createElement("dialog", {
+    className: "lb",
+    ref: ref,
+    "aria-label": "\uC0AC\uC9C4 \uD06C\uAC8C \uBCF4\uAE30",
+    onClick: e => {
+      if (e.target === ref.current) close();
+    },
+    onKeyDown: e => {
+      if (e.key === "ArrowRight") go(1);else if (e.key === "ArrowLeft") go(-1);
+    }
+  }, p && /*#__PURE__*/React.createElement("figure", {
+    className: "lb-fig"
+  }, /*#__PURE__*/React.createElement("img", {
+    src: p.large,
+    alt: p.alt,
+    width: p.w,
+    height: p.h
+  }), /*#__PURE__*/React.createElement("figcaption", {
+    className: "lb-bar"
+  }, /*#__PURE__*/React.createElement("span", null, p.caption, " ", /*#__PURE__*/React.createElement("span", {
+    className: "cnt"
+  }, st.index + 1, " / ", n)), /*#__PURE__*/React.createElement("span", {
+    className: "lb-btns"
+  }, n > 1 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => go(-1),
+    "aria-label": "\uC774\uC804 \uC0AC\uC9C4"
+  }, "\u2039"), n > 1 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => go(1),
+    "aria-label": "\uB2E4\uC74C \uC0AC\uC9C4"
+  }, "\u203A"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: close,
+    autoFocus: true
+  }, "\uB2EB\uAE30")))));
 }
 function SecHead({
   title,
@@ -1679,10 +1846,14 @@ function Header({
     className: "brand",
     href: "#home",
     onClick: () => setOpen(false)
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "mark",
+  }, /*#__PURE__*/React.createElement("img", {
+    className: "brand-logo",
+    src: "assets/images/logo-192.png",
+    width: "244",
+    height: "192",
+    alt: "",
     "aria-hidden": "true"
-  }, "\uBC14"), /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("span", {
     className: "brand-txt"
   }, /*#__PURE__*/React.createElement("span", {
     className: "brand-ko"
@@ -2129,9 +2300,10 @@ function AboutPage() {
     style: {
       display: "block"
     }
-  }, h.days, " ", h.time)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, "\uC0C1\uB2F4 \uBC29\uC2DD"), /*#__PURE__*/React.createElement("dd", null, ACADEMY.consultMethods)))), /*#__PURE__*/React.createElement(Photo, {
-    photo: PHOTOS.gallery[0],
-    ratio: "4 / 3"
+  }, h.days, " ", h.time)))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("dt", null, "\uC0C1\uB2F4 \uBC29\uC2DD"), /*#__PURE__*/React.createElement("dd", null, ACADEMY.consultMethods)))), /*#__PURE__*/React.createElement(SpacePhoto, {
+    list: SPACE_ALL,
+    index: SPACE_ALL.length - 1,
+    ratio: "16 / 9"
   }))), /*#__PURE__*/React.createElement("section", {
     className: "sec white"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2149,15 +2321,19 @@ function AboutPage() {
   }, /*#__PURE__*/React.createElement("div", {
     className: "wrap"
   }, /*#__PURE__*/React.createElement(SecHead, {
-    title: "\uD559\uC6D0 \uB458\uB7EC\uBCF4\uAE30",
-    desc: "\uD559\uC6D0 \uC0AC\uC9C4\uC740 \uC900\uBE44\uB418\uB294 \uB300\uB85C \uCD94\uAC00\uD569\uB2C8\uB2E4."
+    title: "\uBC14\uB984\uC758 \uD559\uC2B5 \uACF5\uAC04",
+    desc: "\uC218\uC5C5\uC774 \uC774\uB8E8\uC5B4\uC9C0\uB294 \uAC15\uC758\uC2E4\uACFC \uD559\uC6D0 \uACF5\uAC04\uC785\uB2C8\uB2E4. \uC0AC\uC9C4\uC744 \uB204\uB974\uBA74 \uD06C\uAC8C \uBCFC \uC218 \uC788\uC2B5\uB2C8\uB2E4."
   }), /*#__PURE__*/React.createElement("div", {
-    className: "grid3"
-  }, PHOTOS.gallery.map(p => /*#__PURE__*/React.createElement(Photo, {
-    key: p.alt,
-    photo: p,
-    ratio: "4 / 3"
-  }))))), /*#__PURE__*/React.createElement(ContactBand, null));
+    className: "space-grid"
+  }, PHOTOS.space.map((p, i) => /*#__PURE__*/React.createElement("div", {
+    key: p.src,
+    className: i === 0 ? "main" : ""
+  }, /*#__PURE__*/React.createElement(SpacePhoto, {
+    list: SPACE_ALL,
+    index: i,
+    ratio: "4 / 3",
+    sizes: i === 0 ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 760px) 50vw, 25vw"
+  })))))), /*#__PURE__*/React.createElement(ContactBand, null));
 }
 function CurriculumPage({
   subject
@@ -3298,9 +3474,17 @@ function App() {
   });else if (route === "privacy") page = /*#__PURE__*/React.createElement(PrivacyPage, null);else if (route === "launch-check") page = CONSULT.testEnabled ? /*#__PURE__*/React.createElement(LaunchCheckPage, null) : /*#__PURE__*/React.createElement(HomePage, null);else page = /*#__PURE__*/React.createElement(HomePage, null);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Header, {
     route: route
-  }), /*#__PURE__*/React.createElement("main", null, page), /*#__PURE__*/React.createElement("footer", null, /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("main", null, page), /*#__PURE__*/React.createElement(Lightbox, null), /*#__PURE__*/React.createElement("footer", null, /*#__PURE__*/React.createElement("div", {
     className: "wrap"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, ACADEMY.name), /*#__PURE__*/React.createElement("p", null, ACADEMY.nameEn), /*#__PURE__*/React.createElement("p", null, ACADEMY.address), /*#__PURE__*/React.createElement("p", null, "\uC804\uD654 ", /*#__PURE__*/React.createElement("a", {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("img", {
+    className: "foot-logo",
+    src: "assets/images/logo-192.png",
+    width: "244",
+    height: "192",
+    alt: "",
+    "aria-hidden": "true",
+    loading: "lazy"
+  }), /*#__PURE__*/React.createElement("strong", null, ACADEMY.name), /*#__PURE__*/React.createElement("p", null, ACADEMY.nameEn), /*#__PURE__*/React.createElement("p", null, ACADEMY.address), /*#__PURE__*/React.createElement("p", null, "\uC804\uD654 ", /*#__PURE__*/React.createElement("a", {
     href: ACADEMY.tel
   }, ACADEMY.phone)), ACADEMY.hours.map(h => /*#__PURE__*/React.createElement("p", {
     key: h.days
