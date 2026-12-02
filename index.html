@@ -909,8 +909,8 @@ const CONSULT = {
   // 현재 홈페이지 주소. 독립 도메인 연결 시 추가. 예: ["www.학원도메인.kr"]
   allowNetlifyApp: false,
   // true 로 바꾸면 모든 ○○.netlify.app 주소(배포 미리보기 포함)에서 전송 허용
-  testEnabled: true,
-  // 정식 공개 후 false: #consult-test 테스트 화면을 닫습니다 (서버에서는 CONSULT_STAGE=open 이 테스트 신청을 거절)
+  testEnabled: false,
+  // 정식 공개 후 false: #consult-test 테스트 화면과 #launch-check 점검 화면을 닫습니다 (서버에서는 CONSULT_STAGE=open 이 테스트 신청을 거절)
   emailSubject: "[바름국어과학학원] 학부모 상담 신청",
   // 바꾸면 consult-gate.js 의 SUBJECT_BASE 도 함께 바꾸세요
   timeoutMs: 15000,
@@ -961,7 +961,7 @@ const CONSENT = {
    정식 공개 시 effectiveDate 에 공개일(예: "2026-12-15")을 넣고 version 을 바꾸세요. */
 const POLICY_META = {
   version: "2026-12-02",
-  effectiveDate: null
+  effectiveDate: "2026-12-02"
 }; // 정식 공개일에 effectiveDate 에 "2026-12-XX" 형식으로 시행일 입력. version 을 바꾸면 netlify/edge-functions/consult-gate.js 의 ALLOWED_POLICY_VERSIONS 도 함께 바꾸세요
 const policyVersionLabel = () => POLICY_META.effectiveDate ? `${POLICY_META.version} (시행 ${POLICY_META.effectiveDate})` : POLICY_META.version;
 
@@ -3102,7 +3102,7 @@ function App() {
     key: "test"
   }) : /*#__PURE__*/React.createElement(ContactPage, {
     focusForm: true
-  });else if (route === "privacy") page = /*#__PURE__*/React.createElement(PrivacyPage, null);else if (route === "launch-check") page = /*#__PURE__*/React.createElement(LaunchCheckPage, null);else page = /*#__PURE__*/React.createElement(HomePage, null);
+  });else if (route === "privacy") page = /*#__PURE__*/React.createElement(PrivacyPage, null);else if (route === "launch-check") page = CONSULT.testEnabled ? /*#__PURE__*/React.createElement(LaunchCheckPage, null) : /*#__PURE__*/React.createElement(HomePage, null);else page = /*#__PURE__*/React.createElement(HomePage, null);
   return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Header, {
     route: route
   }), /*#__PURE__*/React.createElement("main", null, page), /*#__PURE__*/React.createElement("footer", null, /*#__PURE__*/React.createElement("div", {
