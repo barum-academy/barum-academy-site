@@ -17,34 +17,27 @@
  * 로그에는 개인정보를 남기지 않고 거절 사유 코드만 남깁니다.
  */
 
-const ALLOWED_POLICY_VERSIONS = ["2026-12-01 초안"];
+const ALLOWED_POLICY_VERSIONS = ["2026-12-02 초안"];
 
 const MAX_BODY_BYTES = 16 * 1024;   // 16KB: 상담 희망 내용 1,000자(한글)를 넉넉히 담는 크기
 
+/* 2026-12-02: 홈페이지에서는 만 19세 이상 성인 신청자 본인의 정보만 받음 (학생 정보 필드 없음) */
+
 /* 숨은 감지 폼(index.html 의 <form name="consult">)과 같은 필드만 허용 */
 const ALLOWED_FIELDS = new Set([
-  "form-name", "subject", "mode", "name", "school", "grade", "course", "phone", "message",
-  "agree", "transferAgree", "guardianAgree", "policyVersion", "requestId", "website",
+  "form-name", "subject", "mode", "name", "phone", "message",
+  "adultConfirm", "agree", "transferAgree", "policyVersion", "requestId", "website",
 ]);
 const REQUIRED_FIELDS = [...ALLOWED_FIELDS];   // 모든 필드가 정확히 한 번씩 와야 함 (message·website 는 빈 값 허용)
 
-const SUBJECT_BASE = "[바름국어과학학원] 새 상담 신청 #";
+const SUBJECT_BASE = "[바름국어과학학원] 학부모 상담 신청 #";   // index.html 의 CONSULT.emailSubject 와 같아야 함
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const SAMPLE = {
-  name: "테스트학생",
-  school: "테스트중학교",
-  grade: "중학교 2학년",
-  course: "국어+과학",
+  name: "테스트신청자",
   phone: "010-0000-0000",
   message: "[테스트] 가상 정보로 보내는 접수 확인용 신청입니다.",
 };
-const GRADES = new Set([
-  ...[1, 2, 3, 4, 5, 6].map((n) => `초등학교 ${n}학년`),
-  ...[1, 2, 3].map((n) => `중학교 ${n}학년`),
-  ...[1, 2, 3].map((n) => `고등학교 ${n}학년`),
-]);
-const COURSES = new Set(["국어", "과학", "국어+과학"]);
 
 function deny(reason, status = 403) {
   console.log(JSON.stringify({ tag: "consult-gate", result: "blocked", reason }));
@@ -93,8 +86,8 @@ function checkCommon(get, expectedMode) {
   if (get("website") !== "") return "honeypot";
   if (get("mode") !== expectedMode) return "wrong-mode";
   if (!ALLOWED_POLICY_VERSIONS.includes(get("policyVersion"))) return "policy-version";
+  if (get("adultConfirm") !== "확인함") return "no-adult-confirm";
   if (get("agree") !== "동의함") return "no-agree";
-  if (get("guardianAgree") !== "확인함") return "no-guardian";
   if (get("transferAgree") !== "동의함") return "no-transfer";
   const rid = get("requestId");
   if (!UUID_V4.test(rid)) return "bad-request-id";
@@ -113,11 +106,8 @@ function checkTest(get) {
 function checkReal(get) {
   const common = checkCommon(get, "실제");
   if (common) return common;
-  const name = get("name"), school = get("school"), phone = get("phone");
+  const name = get("name"), phone = get("phone");
   if (!name.trim() || name.length > 30) return "bad-name";
-  if (!school.trim() || school.length > 40) return "bad-school";
-  if (!GRADES.has(get("grade"))) return "bad-grade";
-  if (!COURSES.has(get("course"))) return "bad-course";
   if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) return "bad-phone";
   if (get("message").length > 1000) return "too-long";
   return "";

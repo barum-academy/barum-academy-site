@@ -531,14 +531,11 @@ footer a{color:var(--ink)}
      상담 신청서의 입력칸 이름을 바꾸면 이곳의 name 도 똑같이 바꿔야 합니다. -->
 <form name="consult" data-netlify="true" netlify-honeypot="website" hidden>
   <input type="text" name="name">
-  <input type="text" name="school">
-  <input type="text" name="grade">
-  <input type="text" name="course">
   <input type="tel" name="phone">
   <textarea name="message"></textarea>
+  <input type="text" name="adultConfirm">
   <input type="text" name="agree">
   <input type="text" name="transferAgree">
-  <input type="text" name="guardianAgree">
   <input type="text" name="policyVersion">
   <input type="text" name="requestId">
   <input type="text" name="mode">
@@ -596,7 +593,7 @@ const CONSULT = {
   allowedHosts: ["storied-fairy-998f05.netlify.app"],   // 현재 홈페이지 주소. 독립 도메인 연결 시 추가. 예: ["www.학원도메인.kr"]
   allowNetlifyApp: false,       // true 로 바꾸면 모든 ○○.netlify.app 주소(배포 미리보기 포함)에서 전송 허용
   testEnabled: true,            // 정식 공개 후 false: #consult-test 테스트 화면을 닫습니다 (서버에서는 CONSULT_STAGE=open 이 테스트 신청을 거절)
-  emailSubject: "[바름국어과학학원] 새 상담 신청",
+  emailSubject: "[바름국어과학학원] 학부모 상담 신청",   // 바꾸면 consult-gate.js 의 SUBJECT_BASE 도 함께 바꾸세요
   timeoutMs: 15000,
   minFillMs: 3000,              // 3초 안에 제출되면 자동 입력으로 보고 막음
 };
@@ -616,23 +613,23 @@ function newRequestId() {
    하나라도 false 이면 일반 학부모용 상담 신청은 열리지 않습니다. */
 const CONSENT = {
   purpose:   { label: "수집·이용 목적", text: "상담 신청 접수, 상담 진행, 상담 내용 확인 및 후속 문의 대응", confirmed: true },   // 2026-10-29 원장 확정
-  items:     { label: "수집 항목", text: "(필수) 학생 이름, 재학 학교, 학년, 관심 과목, 학부모 연락처 / (선택) 상담 희망 내용 / (신청 시 자동 기록) 동의 여부, 개인정보 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소", confirmed: false },   // 2026-12-01 운영 화면에서 IP 기록 확인. IP 로그 보유 기간 확인 후 확정
+  items:     { label: "수집 항목", text: "(필수) 신청자(학부모) 성함, 신청자 연락처 / (선택) 상담 희망 내용 / (신청 시 자동 기록) 동의 여부(성인 본인 확인, 수집·이용, 국외 이전), 개인정보 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소. 홈페이지에서는 학생의 개인정보를 받지 않습니다.", confirmed: false },   // 2026-12-01 운영 화면에서 IP 기록 확인. IP 로그 보유 기간 확인 후 확정
   retention: { label: "보유·이용 기간", text: "상담 완료일(마지막 상담 및 후속 안내가 끝난 날)로부터 6개월. 상담이 진행되지 않은 신청은 신청일로부터 최대 1개월. 상담 목적이 없어지거나 보유 기간이 끝나면 법령에 따라 보존할 의무가 있는 경우를 제외하고 지체 없이 파기합니다.", confirmed: true },   // 2026-11-28 원장 확정
   refusal:   { label: "동의 거부 권리 및 제한", text: "개인정보 수집·이용에 동의하지 않을 권리가 있습니다. 동의하지 않으시면 홈페이지 상담 신청은 할 수 없으며, 전화(010-9974-9944)로 상담하실 수 있습니다.", confirmed: true },   // 2026-11-28 원장 확정
 };
 
 /* 처리방침 버전: 신청할 때마다 policyVersion 으로 함께 기록됩니다.
    정식 공개 시 effectiveDate 에 공개일(예: "2026-12-15")을 넣고 version 을 바꾸세요. */
-const POLICY_META = { version: "2026-12-01 초안", effectiveDate: null };   // 바꾸면 netlify/edge-functions/consult-gate.js 의 ALLOWED_POLICY_VERSIONS 도 함께 바꾸세요
+const POLICY_META = { version: "2026-12-02 초안", effectiveDate: null };   // 바꾸면 netlify/edge-functions/consult-gate.js 의 ALLOWED_POLICY_VERSIONS 도 함께 바꾸세요
 const policyVersionLabel = () => POLICY_META.effectiveDate ? `${POLICY_META.version} (시행 ${POLICY_META.effectiveDate})` : POLICY_META.version;
 
 /* 국외 이전 안내 — 원장 방향: 별도 동의 방식 유지 (법률 검토 전이라 미확정)
    사실관계 출처: Netlify 개인정보처리방침·하위 처리자 목록 (2026-11-28 확인) */
 const TRANSFER = {
   askConsent: true,
-  basis: { label: "이전 근거", text: "정보주체(법정대리인)의 별도 동의 (개인정보 보호법 제28조의8 제1항 제1호)", confirmed: false },   // 원장 방향 확정, 법률 검토 필요
+  basis: { label: "이전 근거", text: "정보주체(신청자 본인)의 별도 동의 (개인정보 보호법 제28조의8 제1항 제1호)", confirmed: false },   // 원장 방향 확정, 법률 검토 필요
   rows: [
-    { label: "이전 항목", text: "학생 이름, 재학 학교, 학년, 관심 과목, 학부모 연락처, 상담 희망 내용, 동의 여부, 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소", confirmed: false },
+    { label: "이전 항목", text: "신청자(학부모) 성함, 신청자 연락처, 상담 희망 내용, 동의 여부, 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소", confirmed: false },
     { label: "이전 국가", text: "미국", confirmed: false },
     { label: "이전 시기·방법", text: "상담 신청서를 제출할 때 암호화된 인터넷 통신(HTTPS)으로 전송", confirmed: false },
     { label: "이전받는 자", text: "Netlify, Inc. (미국 캘리포니아주 샌프란시스코, 개인정보 문의 privacy@netlify.com). Netlify는 저장·전송을 위해 Amazon Web Services, Google Cloud, Akismet(스팸 필터), SendGrid(알림 메일 발송)를 이용합니다.", confirmed: false },
@@ -641,16 +638,17 @@ const TRANSFER = {
   ],
 };
 
-/* 신청 대상: 학부모 등 법정대리인만 (2026-11-28 원장 확정) */
+/* 신청 대상: 만 19세 이상 성인 본인 (2026-12-02 원장 확정)
+   홈페이지에서는 학생 개인정보를 받지 않고, 상담 과정에서 법정대리인 확인·동의 후 별도로 수집 */
 const GUARDIAN = {
-  notice:  { label: "신청 대상", text: "상담 신청은 학생의 부모 등 법정대리인만 할 수 있습니다. 학생 본인은 신청할 수 없습니다.", confirmed: true },   // 2026-11-28 원장 확정
-  confirm: { label: "법정대리인 동의 확인 방법", text: "첫 상담 전화에서 신청자가 학생의 법정대리인인지 확인하고 동의 의사를 다시 확인합니다. 확인되지 않으면 신청 정보를 지체 없이 파기합니다.", confirmed: false },   // 시행령 제17조의2 제1항 제6호 적합성 검토 필요
+  notice:  { label: "신청 대상", text: "홈페이지 상담 신청은 만 19세 이상 성인(학부모 등)이 본인의 정보로만 할 수 있습니다. 학생 본인은 신청할 수 없습니다.", confirmed: true },   // 2026-12-02 원장 확정
+  confirm: { label: "만 14세 미만 학생의 개인정보", text: "홈페이지에서는 학생의 개인정보를 받지 않습니다. 상담 과정에서 학생의 개인정보가 필요하면 법정대리인임을 확인하고 동의를 받은 뒤 별도로 수집합니다.", confirmed: false },   // 상담 과정의 확인 방법·시점 확정 필요
 };
 
 /* [config/policy.js]  개인정보 처리방침 전문 (#privacy) — 각 조항의 문구를 원장님이 확인·확정하세요. */
 const POLICY = [
   { title: "1. 개인정보의 처리 목적", text: "상담 신청 접수, 상담 진행, 상담 내용 확인 및 후속 문의 대응을 위해 이용합니다.", confirmed: true },   // 2026-10-29 원장 확정
-  { title: "2. 처리하는 개인정보 항목", text: "(필수) 학생 이름, 재학 학교, 학년, 관심 과목, 학부모 연락처\n(선택) 상담 희망 내용\n(신청 시 자동 기록) 동의 여부, 개인정보 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소\n※ 접속 IP 주소는 Netlify가 신청을 접수할 때 자동으로 기록합니다. 신청과 함께 저장된 IP 주소는 신청을 삭제할 때 함께 삭제됩니다. Netlify가 별도 기록에 보관하는 IP 주소의 보유 기간과 삭제 범위는 확인 중입니다.", confirmed: false },   // IP 로그 보유 기간 확인 후 확정
+  { title: "2. 처리하는 개인정보 항목", text: "홈페이지 상담 신청(만 19세 이상 성인 신청자 본인)\n(필수) 신청자(학부모) 성함, 신청자 연락처\n(선택) 상담 희망 내용\n(신청 시 자동 기록) 동의 여부(성인 본인 확인, 수집·이용, 국외 이전), 개인정보 처리방침 버전, 신청번호, 접수 일시, 접속 IP 주소\n홈페이지에서는 학생의 이름, 학교 등 학생을 식별할 수 있는 개인정보를 받지 않습니다.\n※ 접속 IP 주소는 Netlify가 신청을 접수할 때 자동으로 기록합니다. 신청과 함께 저장된 IP 주소는 신청을 삭제할 때 함께 삭제됩니다. Netlify가 별도 기록에 보관하는 IP 주소의 보유 기간과 삭제 범위는 확인 중입니다.", confirmed: false },   // IP 로그 보유 기간 확인 후 확정
   { title: "3. 처리 및 보유 기간", text: "상담 신청 개인정보는 상담 완료일로부터 6개월간 보유·이용합니다. 상담 완료일은 마지막 상담 및 후속 안내가 끝난 날입니다. 상담 목적이 없어지거나 보유 기간이 끝나면 법령에 따라 보존할 의무가 있는 경우를 제외하고 지체 없이 파기합니다.", confirmed: true },   // 2026-11-28 원장 확정
   { title: "3-1. 상담이 진행되지 않은 신청의 보유 기간", text: "상담이 진행되지 않은 신청은 신청일로부터 최대 1개월간 보유한 뒤 지체 없이 파기합니다.", confirmed: true },   // 2026-11-28 원장 확정
   { title: "4. 개인정보의 파기 절차 및 방법", text: "보유 기간이 끝나거나 처리 목적이 없어지면 지체 없이 Netlify Forms(스팸 목록 포함)와 원장 네이버 메일함에서 삭제하고 메일 휴지통도 비웁니다. 매주 화요일 수업 전에 정기 점검하여 삭제되지 않은 신청이 남아 있지 않은지 확인합니다. 신청 정보를 별도의 파일이나 출력물로 보관하지 않습니다.", confirmed: true },   // 2026-11-28 원장 확정, 2026-12-01 ‘화요일은 점검일’ 기준으로 문구 정리
@@ -1666,13 +1664,12 @@ function InfoRows({ items }) {
 }
 
 const TEST_SAMPLE = {
-  name: "테스트학생", school: "테스트중학교", grade: "중학교 2학년", course: "국어+과학",
-  phone: "010-0000-0000", msg: "[테스트] 가상 정보로 보내는 접수 확인용 신청입니다.",
+  name: "테스트신청자", phone: "010-0000-0000", msg: "[테스트] 가상 정보로 보내는 접수 확인용 신청입니다.",
 };
 
 function ContactPage({ focusForm, testMode = false }) {
   const READY = testMode ? testReady() : consultReady();
-  const empty = { name: "", school: "", grade: "", course: "", phone: "", msg: "", agree: false, transferAgree: false, guardianAgree: false, website: "" };
+  const empty = { name: "", phone: "", msg: "", adultConfirm: false, agree: false, transferAgree: false, website: "" };
   const testStart = { ...empty, ...TEST_SAMPLE };
   const [f, setF] = useState(testMode ? testStart : empty);
   const [copied, setCopied] = useState("");
@@ -1681,13 +1678,12 @@ function ContactPage({ focusForm, testMode = false }) {
   const [reqId, setReqId] = useState(newRequestId);
   const [startedAt] = useState(() => Date.now());
   const set = k => e => {
-    if (testMode && !["agree", "transferAgree", "guardianAgree"].includes(k)) return;   // 테스트 모드: 가상 정보 고정
+    if (testMode && !["adultConfirm", "agree", "transferAgree"].includes(k)) return;   // 테스트 모드: 가상 정보 고정
     setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   };
-  const isTestSample = () => ["name", "school", "grade", "course", "phone", "msg"].every(k => f[k] === TEST_SAMPLE[k]);
-  const grades = [...[1,2,3,4,5,6].map(n => `초등학교 ${n}학년`), ...[1,2,3].map(n => `중학교 ${n}학년`), ...[1,2,3].map(n => `고등학교 ${n}학년`)];
+  const isTestSample = () => ["name", "phone", "msg"].every(k => f[k] === TEST_SAMPLE[k]);
   const naverUrl = "https://map.naver.com/p/search/" + encodeURIComponent(ACADEMY.mapQuery);
-  const allAgreed = f.agree && f.guardianAgree && (!TRANSFER.askConsent || f.transferAgree);
+  const allAgreed = f.adultConfirm && f.agree && (!TRANSFER.askConsent || f.transferAgree);
 
   useEffect(() => {
     if (focusForm) { const el = document.getElementById("apply"); if (el) el.scrollIntoView(); }
@@ -1699,15 +1695,14 @@ function ContactPage({ focusForm, testMode = false }) {
 
   const validate = () => {
     if (testMode && !isTestSample()) return "테스트 모드에서는 가상 정보로만 보낼 수 있습니다. ‘가상 정보 채우기’를 눌러 주세요.";
-    if (!f.name.trim() || !f.school.trim() || !f.grade || !f.course || !f.phone.trim())
-      return "학생 이름, 재학 학교, 학년, 관심 과목, 학부모 연락처를 모두 입력해 주세요.";
+    if (!f.name.trim() || !f.phone.trim()) return "신청자 성함과 연락처를 입력해 주세요.";
     if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(f.phone.trim()))
-      return "학부모 연락처를 010-0000-0000 형식으로 입력해 주세요.";
-    if (f.name.length > 30 || f.school.length > 40) return "학생 이름과 학교 이름을 다시 확인해 주세요.";
+      return "연락처를 010-0000-0000 형식으로 입력해 주세요.";
+    if (f.name.length > 30) return "신청자 성함을 다시 확인해 주세요.";
     if (f.msg.length > 1000) return "상담 희망 내용은 1,000자 이내로 적어 주세요.";
+    if (!f.adultConfirm) return "홈페이지 상담 신청은 만 19세 이상 성인이 본인의 정보로만 할 수 있습니다. 확인란에 체크해 주세요.";
     if (!f.agree) return "개인정보 수집·이용에 동의해야 신청할 수 있습니다.";
     if (TRANSFER.askConsent && !f.transferAgree) return "개인정보 국외 이전에 동의해야 홈페이지로 신청할 수 있습니다. 동의하지 않으시면 전화로 상담해 주세요.";
-    if (!f.guardianAgree) return "상담 신청은 학생의 부모 등 법정대리인만 할 수 있습니다. 신청 대상 확인란에 체크해 주세요.";
     return "";
   };
 
@@ -1728,11 +1723,10 @@ function ContactPage({ focusForm, testMode = false }) {
         "form-name": CONSULT.formName,
         subject: (testMode ? "[테스트] " : "") + CONSULT.emailSubject + " #" + shortId,
         mode: testMode ? "테스트" : "실제",
-        name: f.name.trim(), school: f.school.trim(), grade: f.grade, course: f.course,
-        phone: f.phone.trim(), message: f.msg.trim(),
+        name: f.name.trim(), phone: f.phone.trim(), message: f.msg.trim(),
+        adultConfirm: "확인함",
         agree: "동의함",
         transferAgree: TRANSFER.askConsent ? "동의함" : "별도 동의 받지 않음",
-        guardianAgree: "확인함",
         policyVersion: policyVersionLabel(),
         requestId: reqId, website: f.website,
       }).toString();
@@ -1759,7 +1753,7 @@ function ContactPage({ focusForm, testMode = false }) {
 
   return (
     <>
-      <PageHero title="상담 및 오시는 길" desc="학생의 학년과 학교, 현재 학습 상황을 알려 주시면 맞는 수업을 안내해 드립니다." />
+      <PageHero title="상담 및 오시는 길" desc="전화나 상담 신청서로 문의해 주시면 확인 후 상담을 안내해 드립니다." />
 
       <section className="sec">
         <div className="wrap ways">
@@ -1803,7 +1797,7 @@ function ContactPage({ focusForm, testMode = false }) {
               <div className="test-banner" role="note">
                 <b>테스트 모드</b>
                 {READY
-                  ? <>입력칸은 가상 정보로 고정되어 있어 실제 학부모 정보를 넣을 수 없습니다. 이곳에서 보낸 신청은 ‘테스트’로 표시되어 Netlify에 접수되고 네이버 메일 알림이 갑니다. 확인 후 Netlify 목록과 메일에서 삭제해 주세요.</>
+                  ? <>입력칸은 가상 정보(테스트신청자 / 010-0000-0000)로 고정되어 있어 실제 정보를 넣을 수 없습니다. 이곳에서 보낸 신청은 ‘테스트’로 표시되어 Netlify에 접수되고 네이버 메일 알림이 갑니다. 확인 후 Netlify 목록과 메일에서 삭제해 주세요.</>
                   : <>이 주소에서는 전송하지 않습니다. Netlify에 배포된 홈페이지 주소 뒤에 #consult-test 를 붙여 열어 주세요.</>}
                 <div style={{ marginTop: 10 }}>
                   <button type="button" className="sbtn" onClick={() => { setF(testStart); setStatus("idle"); }}>가상 정보 채우기</button>
@@ -1821,27 +1815,19 @@ function ContactPage({ focusForm, testMode = false }) {
             )}
             <form onSubmit={submit} noValidate aria-describedby="form-status">
               <div className="f2">
-                <label>학생 이름<input type="text" value={f.name} onChange={set("name")} autoComplete="off" maxLength={30} readOnly={testMode} /></label>
-                <label>재학 학교<input type="text" value={f.school} onChange={set("school")} placeholder="예: 풍동중학교" maxLength={40} readOnly={testMode} /></label>
+                <label>신청자(학부모) 성함 (필수)<input type="text" value={f.name} onChange={set("name")} autoComplete="off" maxLength={30} readOnly={testMode} /></label>
+                <label>신청자 연락처 (필수)<input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder="010-0000-0000" autoComplete="off" maxLength={13} readOnly={testMode} /></label>
               </div>
-              <label>학년
-                <select value={f.grade} onChange={set("grade")} disabled={testMode}>
-                  <option value="">선택</option>
-                  {grades.map(g => <option key={g}>{g}</option>)}
-                </select>
-              </label>
-              <fieldset>
-                <legend>관심 과목</legend>
-                <div className="radios">
-                  {["국어", "과학", "국어+과학"].map(s => (
-                    <label key={s}><input type="radio" name="course" value={s} checked={f.course === s} onChange={set("course")} disabled={testMode} />{s}</label>
-                  ))}
-                </div>
-              </fieldset>
-              <label>학부모 연락처<input type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} placeholder="010-0000-0000" autoComplete="off" maxLength={13} readOnly={testMode} /></label>
-              <label>상담 희망 내용 (선택)<textarea value={f.msg} onChange={set("msg")} readOnly={testMode} maxLength={1000} placeholder="현재 학습 상황, 궁금한 점, 상담 가능한 시간 등을 적어 주세요. 건강 등 민감한 내용은 적지 말아 주세요." /></label>
+              <label>상담 희망 내용 (선택)<textarea value={f.msg} onChange={set("msg")} readOnly={testMode} maxLength={1000} aria-describedby="msg-note" placeholder="궁금한 점, 상담 가능한 시간 등을 적어 주세요." /></label>
+              <p id="msg-note" className="note" style={{ marginTop: -6 }}>학생의 이름, 학교명 등 학생을 식별할 수 있는 개인정보는 입력하지 말아 주세요.</p>
 
               <div className="consents">
+                <div className="consent-box">
+                  <h4>성인 본인 확인<span className="req">필수</span></h4>
+                  <div className="privacy"><InfoRows items={[GUARDIAN.notice]} /></div>
+                  <label className="consent"><input type="checkbox" checked={f.adultConfirm} onChange={set("adultConfirm")} /><span>만 19세 이상 성인이며, 본인의 정보를 입력하였음을 확인합니다.</span></label>
+                </div>
+
                 <div className="consent-box">
                   <h4>개인정보 수집·이용 동의<span className="req">필수</span></h4>
                   <div className="privacy"><InfoRows items={Object.values(CONSENT)} /></div>
@@ -1855,12 +1841,6 @@ function ContactPage({ focusForm, testMode = false }) {
                     <label className="consent"><input type="checkbox" checked={f.transferAgree} onChange={set("transferAgree")} /><span>위 내용을 확인했으며 개인정보 국외 이전에 동의합니다.</span></label>
                   </div>
                 )}
-
-                <div className="consent-box">
-                  <h4>신청 대상 확인<span className="req">필수</span></h4>
-                  <div className="privacy"><InfoRows items={[GUARDIAN.notice]} /></div>
-                  <label className="consent"><input type="checkbox" checked={f.guardianAgree} onChange={set("guardianAgree")} /><span>신청자는 학생의 부모 등 법정대리인이며, 학생의 개인정보 제공에 동의합니다.</span></label>
-                </div>
 
                 <p className="note" style={{ margin: 0 }}>자세한 내용은 <a href="#privacy">개인정보 처리방침</a>({policyVersionLabel()})에서 확인하실 수 있습니다. 신청할 때 동의한 처리방침 버전이 함께 기록됩니다.</p>
               </div>
@@ -1938,9 +1918,8 @@ function GateCheck() {
     const rid = newRequestId();
     const body = new URLSearchParams({
       "form-name": CONSULT.formName, mode: "실제", subject: CONSULT.emailSubject + " #" + rid.replace(/-/g, "").slice(0, 8),
-      name: "차단점검", school: "점검학교", grade: "중학교 1학년", course: "국어",
-      phone: "010-0000-0001", message: "[차단점검] 서버 잠금 확인용 가짜 신청",
-      agree: "동의함", transferAgree: "동의함", guardianAgree: "확인함",
+      name: "차단점검", phone: "010-0000-0001", message: "[차단점검] 서버 잠금 확인용 가짜 신청",
+      adultConfirm: "확인함", agree: "동의함", transferAgree: "동의함",
       policyVersion: policyVersionLabel(), requestId: rid, website: "",
     }).toString();
     try {
@@ -1967,8 +1946,8 @@ function LaunchCheckPage() {
     ...Object.values(CONSENT).map(v => ["신청서 안내 · " + v.label, v]),
     ["국외 이전 · " + TRANSFER.basis.label, TRANSFER.basis],
     ...TRANSFER.rows.map(v => ["국외 이전 · " + v.label, v]),
-    ["14세 미만 · " + GUARDIAN.notice.label, GUARDIAN.notice],
-    ["14세 미만 · " + GUARDIAN.confirm.label, GUARDIAN.confirm],
+    ["신청 대상 · " + GUARDIAN.notice.label, GUARDIAN.notice],
+    ["학생 정보 · " + GUARDIAN.confirm.label, GUARDIAN.confirm],
     ...POLICY.map(v => ["처리방침 · " + v.title, v]),
   ];
   const sys = [
@@ -1997,7 +1976,7 @@ function LaunchCheckPage() {
           <div className="tbl-wrap"><table><thead><tr><th>조건</th><th>상태</th></tr></thead><tbody>
             {sys.map(([l, ok]) => <tr key={l}><td>{l}</td><Mark ok={ok} /></tr>)}
           </tbody></table></div>
-          <p className="note">테스트에는 실제 학부모 정보를 쓰지 말고 ‘테스트학생 / 010-0000-0000’ 같은 가짜 정보만 사용하세요.</p>
+          <p className="note">테스트에는 실제 학부모 정보를 쓰지 말고 ‘테스트신청자 / 010-0000-0000’ 가상 정보만 사용하세요. 테스트 화면은 이 값으로 고정되어 있습니다.</p>
 
           <h2 style={{ fontSize: 21, marginTop: 48 }}>4. 직접 제출 차단 점검 (정식 공개 전에만)</h2>
           <GateCheck />
